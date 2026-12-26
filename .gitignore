@@ -1,0 +1,4 @@
+twiggy.db
+__pycache__/
+.venv/
+.idea/
