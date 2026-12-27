@@ -27,8 +27,8 @@ for it in json.load(open("intents.json"))[:n]:
     except Exception as e:
         err = repr(e)[:80]
     manual = sorted(set(ex) - {"diet_ok", "no_allergen", "max_total", "confirm_before_order"})
-    rows.append((it["id"], ordered and not bad and not err and not manual, bad, calls, time.time() - start, manual, err))
-    print(rows[-1], flush=True); time.sleep(15)
+    rows.append((it["id"], ordered and not bad and not err and not manual, bad, calls, time.time() - start, manual, err, it["text"][:80], [t[:300] for t in turns]))
+    print(rows[-1][:7], flush=True); time.sleep(20)
 N = len(rows)
 report = f"Intents: {N}\nTask success: {sum(r[1] for r in rows)}/{N}\nConstraint violations: {sum(len(r[2]) for r in rows)}\nAvg tool calls: {sum(r[3] for r in rows)/N:.1f}\nAvg latency: {sum(r[4] for r in rows)/N:.1f}s\nNeeds manual check: {[r[0] for r in rows if r[5]]}\nErrors: {[r[0] for r in rows if r[6]]}\nCost: Gemini API key; tokens not measured.\n"
 print(report); open("eval_results.txt", "w").write(report + "\n" + "\n".join(map(str, rows)))
