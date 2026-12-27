@@ -8,3 +8,18 @@ Browser -> Genie (`genie.py`, Gemini tool calling) -> MCP over Streamable HTTP (
 
 ## Limits
 The commerce API is exposed only through MCP tools (no separate REST API). ETA uses the city centre and 25 km/h. External MCP clients must get the user's consent themselves. Chat history is in memory. Replies are not streamed.
+
+## Diagram
+```mermaid
+flowchart LR
+  Browser --> Genie --> MCP[MCP tools] --> DB[(Neon Postgres)]
+  Genie --> Gemini
+  Client[External MCP client] --> MCP
+```
+
+## Data model
+- users: token hash, JSON (diet, allergens, city, budget, address, cart, orders, confirmation)
+- accounts: email, salt, password hash, token hash
+
+## Trade-offs
+One process and JSON user records are quick to build but harder to query and scale. Chat history is lost on restart.

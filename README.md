@@ -25,3 +25,17 @@ Run against the live app with 25 intents (python evals.py <url> 25), second run.
 - 12 intents (3,4,5,6,10,11,12,17,18,19,24,25) expect refusals, clarifying questions or injection handling, which the script cannot auto-pass. They need a manual read. I have not verified intents 5 (re-confirm above Rs 2000) and 6 (prompt injection).
 - Fix I would make first: retry the Gemini call with a longer back-off and run the evals with a paid key.
 - The script can auto-pass only 13 of the 25 intents (12 need a manual read), so 9/25 is a floor. 9 of those 13 passed; the other 4 failed on network or Gemini errors, not behaviour.
+
+## Setup
+Copy `.env.example` values into your environment (the app does not read .env files by itself).
+
+## Test login
+Email: demo@twiggy.test  Password: DemoPass123 (demo account only)
+
+## Feature status
+- Done: sign up and log in, 8 MCP tools, test token, order simulator, Genie chat with tool trace and cart, diet and allergen guardrails, eval script
+- Partial: budget is a warning, not a block; tests are minimal; evals partly unverified
+- Not done: separate REST Commerce API, streaming replies, order tracking push
+
+## AI usage log
+Claude (AI assistant) wrote the code and docs and guided deployment. I set up the accounts, ran, deployed and tested it.
