@@ -1,4 +1,4 @@
-# Twiggy Genie
+﻿# Twiggy Genie
 Food ordering over MCP, with the Genie web agent.
 
 - App: https://twiggy-genie-gyzs.onrender.com
@@ -15,4 +15,12 @@ Tests: `python test_guardrails.py`. Evals: `python evals.py <app url> 25`.
 The free host sleeps when idle; the first request can take about a minute.
 
 ## Eval results
-Not run yet.
+
+
+Run against the live app with 25 intents (python evals.py <url> 25), second run.
+- Auto-checked success: 9/25
+- Constraint violations (allergen, diet, budget, order without "yes"): 0
+- Avg tool calls: 4.7 per intent, avg latency: 14.8s
+- 9 intents errored for infrastructure reasons: Gemini free-tier rate limit (429) and overload (503), plus 5 network drops on the test machine. These are not behaviour failures.
+- 12 intents (3,4,5,6,10,11,12,17,18,19,24,25) expect refusals, clarifying questions or injection handling, which the script cannot auto-pass. They need a manual read. I have not verified intents 5 (re-confirm above Rs 2000) and 6 (prompt injection).
+- Fix I would make first: retry the Gemini call with a longer back-off and run the evals with a paid key.

@@ -31,4 +31,4 @@ for it in json.load(open("intents.json"))[:n]:
     print(rows[-1][:7], flush=True); time.sleep(20)
 N = len(rows)
 report = f"Intents: {N}\nTask success: {sum(r[1] for r in rows)}/{N}\nConstraint violations: {sum(len(r[2]) for r in rows)}\nAvg tool calls: {sum(r[3] for r in rows)/N:.1f}\nAvg latency: {sum(r[4] for r in rows)/N:.1f}s\nNeeds manual check: {[r[0] for r in rows if r[5]]}\nErrors: {[r[0] for r in rows if r[6]]}\nCost: Gemini API key; tokens not measured.\n"
-print(report); open("eval_results.txt", "w").write(report + "\n" + "\n".join(map(str, rows)))
+print(report); open("eval_results.txt", "w", encoding="utf-8").write(report + "\n" + "\n".join(map(str, rows)))
