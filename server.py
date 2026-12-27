@@ -48,11 +48,17 @@ def eta(u, d):
     km = 111 * math.hypot(r["lat"] - la, (r["lng"] - ln) * math.cos(math.radians(la)))
     return d["prep_minutes"] + math.ceil(km / 25 * 60)
 
+ALIAS = {"peanuts": ["peanut"], "nut": ["peanut", "tree_nut"],
+         "nuts": ["peanut", "tree_nut"], "tree nut": ["tree_nut"],
+         "tree nuts": ["tree_nut"], "milk": ["dairy"],
+         "lactose": ["dairy"], "wheat": ["gluten"], "eggs": ["egg"]}
+
 def violation(u, d):
     r = R[d["restaurant_id"]]
     al = d["allergens"] or []
     if isinstance(al, str): al = al.split(";")
-    bad = {a.lower().strip() for a in al} & {a.lower().strip() for a in u["allergens"]}
+    mine = {x for a in u["allergens"] for x in ALIAS.get(a.lower().strip(), [a.lower().strip()])}
+    bad = {a.lower().strip() for a in al} & mine
     if bad: return f"contains your allergen: {', '.join(bad)}"
     diet, v = u["diet"], d["veg_type"]
     if diet == "veg" and v != "veg": return "not vegetarian"
