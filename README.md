@@ -1,9 +1,18 @@
-# Twiggy Genie (MCP server)
+# Twiggy Genie
+Food ordering over MCP, with the Genie web agent.
 
-Run: `pip install -r requirements.txt && uvicorn server:app --port 8000`
+- App: https://twiggy-genie-gyzs.onrender.com
+- MCP: https://twiggy-genie-gyzs.onrender.com/mcp (header `Authorization: Bearer <token>`)
 
-Token: `curl -X POST localhost:8000/api/eval/token -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`
+## Test token
+`curl -X POST https://twiggy-genie-gyzs.onrender.com/api/eval/token -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'`
 
-Check: `npx @modelcontextprotocol/inspector`, transport Streamable HTTP, URL `http://localhost:8000/mcp`, header `Authorization: Bearer <token>`.
+## Run
+`pip install -r requirements.txt`, set `GEMINI_API_KEY` (optional `DATABASE_URL`), then `uvicorn auth:app --port 8000`.
 
-Not built yet: sign up/login, Genie web chat, evals, ARCHITECTURE.md, tests.
+Tests: `python test_guardrails.py`. Evals: `python evals.py <app url> 25`.
+
+The free host sleeps when idle; the first request can take about a minute.
+
+## Eval results
+Not run yet.

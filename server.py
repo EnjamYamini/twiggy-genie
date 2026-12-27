@@ -5,7 +5,17 @@ from starlette.responses import JSONResponse
 
 R = {r["id"]: r for r in json.load(open("restaurants.json"))}
 D = {d["id"]: d for d in json.load(open("dishes.json"))}
-db = sqlite3.connect(os.getenv("DB", "twiggy.db"), check_same_thread=False, isolation_level=None)
+class PG:
+    """Permanent storage when DATABASE_URL (Postgres) is set."""
+    def __init__(self, url): self.url = url
+    def execute(self, sql, args=()):
+        import psycopg
+        with psycopg.connect(self.url, autocommit=True) as c:
+            cur = c.execute(sql.replace("?", "%s"), args)
+            rows = cur.fetchall() if cur.description else []
+        return type("R", (), {"fetchone": lambda _: rows[0] if rows else None})()
+url = os.getenv("DATABASE_URL")
+db = PG(url) if url else sqlite3.connect(os.getenv("DB", "twiggy.db"), check_same_thread=False, isolation_level=None)
 db.execute("CREATE TABLE IF NOT EXISTS users(token TEXT PRIMARY KEY, data TEXT)")
 mcp = FastMCP("twiggy", host="0.0.0.0", stateless_http=True)
 key = lambda t: hashlib.sha256(t.encode()).hexdigest()
