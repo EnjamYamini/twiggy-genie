@@ -1,5 +1,5 @@
 """Genie: web chat agent that orders only through the Twiggy MCP tools."""
-import json, os, re, httpx
+import asyncio, json, os, re, httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 from starlette.responses import HTMLResponse, JSONResponse
@@ -39,9 +39,12 @@ async def turn(chat, text, session):
         reply = "I couldn't finish that. Please say it another way."
         async with httpx.AsyncClient(timeout=60) as http:
             for _ in range(8):
-                res = await http.post(LLM, headers={"Authorization": "Bearer " + os.environ.get("GEMINI_API_KEY", "")},
-                    json={"model": os.getenv("GEMINI_MODEL", "gemini-flash-latest"), "tools": tools,
-                          "messages": [{"role": "system", "content": SYSTEM}] + chat["history"]})
+                for wait in (0, 4, 10, 20):  # retry when Gemini is busy (503) or rate limited (429)
+                    await asyncio.sleep(wait)
+                    res = await http.post(LLM, headers={"Authorization": "Bearer " + os.environ.get("GEMINI_API_KEY", "")},
+                        json={"model": os.getenv("GEMINI_MODEL", "gemini-flash-latest"), "tools": tools,
+                              "messages": [{"role": "system", "content": SYSTEM}] + chat["history"]})
+                    if res.status_code not in (429, 503): break
                 if res.status_code != 200:
                     reply = f"AI service error {res.status_code}: {res.text[:200]}"
                     break
